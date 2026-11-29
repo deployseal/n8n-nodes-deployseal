@@ -1,0 +1,59 @@
+# Publishes n8n-nodes-deployseal to npm with a provenance statement when a
+# v* tag is pushed (for example v1.0.0). Taken from n8n-nodes-starter's
+# publish.yml; the changes are the v* tag filter, Node 22 and the unit tests
+# before the release.
+#
+# n8n requires community nodes to be published from GitHub Actions with npm
+# provenance (from 1 May 2026), which is what `id-token: write` and
+# `npm run release` (n8n-node release, @n8n/node-cli 0.23.0 or later) give.
+#
+# One-time setup, by the owner of the npm package (choose one):
+#   A. Trusted publishing (recommended, no stored secret): on npmjs.com, open the
+#      package, Settings, Trusted Publishers, add GitHub Actions with this
+#      repository's owner and name and the workflow file name publish.yml.
+#   B. A granular access token with publish rights to this package, saved in
+#      this repository as the Actions secret NPM_TOKEN.
+#
+# npm shows the Trusted Publishers settings only for a package that already
+# exists. If n8n-nodes-deployseal is not on npm yet, use option B for the first
+# release, then switch to A and delete the token.
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Release
+        # Lints, builds and publishes with a provenance statement.
+        run: |
+          [ -n "$NPM_TOKEN" ] && npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
+          npm run release
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

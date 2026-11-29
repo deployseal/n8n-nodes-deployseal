@@ -1,0 +1,65 @@
+{
+	"name": "n8n-nodes-deployseal",
+	"version": "1.0.0",
+	"description": "n8n nodes for DeploySeal: file and read issues in a review, find reviews, and start workflows from signed DeploySeal events.",
+	"license": "MIT",
+	"homepage": "https://github.com/deployseal/n8n-nodes-deployseal#readme",
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n",
+		"deployseal",
+		"release testing",
+		"sign-off",
+		"uat"
+	],
+	"author": {
+		"name": "Digidan (Pty) Ltd",
+		"email": "desk@deployseal.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/deployseal/n8n-nodes-deployseal.git"
+	},
+	"bugs": {
+		"url": "https://github.com/deployseal/n8n-nodes-deployseal/issues"
+	},
+	"engines": {
+		"node": ">=22"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"test": "vitest run",
+		"test:e2e": "node test/e2e/run.mjs",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/DeploySealApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/DeploySeal/DeploySeal.node.js",
+			"dist/nodes/DeploySealTrigger/DeploySealTrigger.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "0.58.8",
+		"eslint": "9.39.4",
+		"prettier": "3.8.3",
+		"release-it": "20.2.0",
+		"typescript": "5.9.3",
+		"vitest": "4.0.18"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}
